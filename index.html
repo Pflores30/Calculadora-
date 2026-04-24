@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora + Relógio</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Arial, sans-serif;
+  }
+
+  body {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(-45deg, #0f2027, #203a43, #2c5364, #00c6ff);
+    background-size: 400% 400%;
+    animation: gradientMove 12s ease infinite;
+  }
+
+  @keyframes gradientMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .container {
+    display: flex;
+    gap: 40px;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    padding: 30px;
+  }
+
+  .panel-clock {
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(20px);
+    padding: 35px 45px;
+    border-radius: 60px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    border: 1px solid rgba(255,255,255,0.3);
+    min-width: 450px;
+    text-align: center;
+  }
+
+  .clock {
+    font-size: 5.5rem;
+    font-weight: 800;
+    font-family: 'Courier New', monospace;
+    letter-spacing: 8px;
+    background: linear-gradient(135deg, #00ffcc, #00b8ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 20px rgba(0,255,204,0.5);
+  }
+
+  .panel-calc {
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(20px);
+    padding: 35px;
+    border-radius: 50px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    border: 1px solid rgba(255,255,255,0.3);
+    min-width: 500px;
+  }
+
+  .display {
+    background: #0a0f12;
+    color: #00ffcc;
+    font-size: 3rem;
+    padding: 25px 25px;
+    text-align: right;
+    border-radius: 30px;
+    margin-bottom: 30px;
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    word-break: break-word;
+    min-height: 110px;
+    box-shadow: inset 0 0 20px #00ffcc33, 0 0 0 2px rgba(0,255,204,0.2);
+  }
+
+  .buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 105px);
+    gap: 15px;
+  }
+
+  button {
+    height: 85px;
+    border: none;
+    border-radius: 28px;
+    font-size: 2rem;
+    font-weight: 700;
+    background: #1e2a32;
+    color: #f0f0f0;
+    cursor: pointer;
+    transition: all 0.1s ease;
+    box-shadow: 0 6px 10px rgba(0,0,0,0.4);
+  }
+
+  button:active {
+    transform: scale(0.95);
+  }
+
+  .operator {
+    background: #ff9f2e;
+    color: #1e1e1e;
+  }
+
+  .equal {
+    background: #00c853;
+    color: white;
+    grid-column: span 2;
+  }
+
+  .clear {
+    background: #d32f2f;
+  }
+
+  .special {
+    background: #3a4a5a;
+    font-size: 1.8rem;
+  }
+
+  @media (max-width: 1000px) {
+    .panel-clock { min-width: 300px; }
+    .panel-calc { min-width: 380px; }
+    .clock { font-size: 3.5rem; letter-spacing: 4px; }
+    .buttons { grid-template-columns: repeat(4, 75px); gap: 10px; }
+    button { height: 70px; font-size: 1.6rem; }
+    .display { font-size: 2.2rem; padding: 18px; min-height: 85px; }
+  }
+
+  @media (max-width: 700px) {
+    .container { gap: 20px; }
+    .panel-clock { padding: 20px; }
+    .clock { font-size: 2.8rem; }
+    .buttons { grid-template-columns: repeat(4, 65px); }
+    button { height: 60px; font-size: 1.4rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="panel-clock">
+    <div class="clock" id="clock">00:00:00</div>
+  </div>
+
+  <div class="panel-calc">
+    <div class="display" id="screen">0</div>
+    <div class="buttons">
+      <button onclick="inputNumber('7')">7</button>
+      <button onclick="inputNumber('8')">8</button>
+      <button onclick="inputNumber('9')">9</button>
+      <button class="operator" onclick="inputOperator('/')">÷</button>
+
+      <button onclick="inputNumber('4')">4</button>
+      <button onclick="inputNumber('5')">5</button>
+      <button onclick="inputNumber('6')">6</button>
+      <button class="operator" onclick="inputOperator('*')">×</button>
+
+      <button onclick="inputNumber('1')">1</button>
+      <button onclick="inputNumber('2')">2</button>
+      <button onclick="inputNumber('3')">3</button>
+      <button class="operator" onclick="inputOperator('-')">−</button>
+
+      <button onclick="inputNumber('0')">0</button>
+      <button onclick="inputDot()">.</button>
+      <button class="clear" onclick="clearAll()">C</button>
+      <button class="operator" onclick="inputOperator('+')">+</button>
+
+      <button class="equal" onclick="calculate()">=</button>
+      <button class="special" onclick="backspace()">⌫</button>
+      <button class="special" onclick="percentage()">%</button>
+      <button class="special" onclick="toggleSign()">+/−</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let screen = document.getElementById("screen");
+
+  function resetIfNeeded() {
+    let text = screen.innerText;
+    if (text === "Erro" || text === "Infinity" || text === "NaN") {
+      screen.innerText = "0";
+      return true;
+    }
+    return false;
+  }
+
+  function inputNumber(num) {
+    resetIfNeeded();
+    let current = screen.innerText;
+    if (current === "0" && !current.includes(".")) {
+      screen.innerText = num;
+    } else {
+      screen.innerText += num;
+    }
+  }
+
+  function inputOperator(op) {
+    if (resetIfNeeded()) return;
+    let current = screen.innerText;
+    let lastChar = current.slice(-1);
+    if (["+","-","*","/"].includes(lastChar)) {
+      screen.innerText = current.slice(0, -1) + op;
+    } else {
+      screen.innerText += op;
+    }
+  }
+
+  function inputDot() {
+    if (resetIfNeeded()) return;
+    let current = screen.innerText;
+    let parts = current.split(/[\+\-\*\/]/);
+    let lastPart = parts[parts.length - 1];
+    if (!lastPart.includes(".")) {
+      screen.innerText += ".";
+    }
+  }
+
+  function clearAll() {
+    screen.innerText = "0";
+  }
+
+  function backspace() {
+    if (resetIfNeeded()) return;
+    let txt = screen.innerText;
+    screen.innerText = txt.length <= 1 ? "0" : txt.slice(0, -1);
+  }
+
+  // ✅ PORCENTAGEM CORRIGIDA (estilo calculadora comum)
+  function percentage() {
+    if (resetIfNeeded()) return;
+    let expr = screen.innerText;
+    
+    // Encontra o último operador e os dois números
+    let match = expr.match(/(\d+(?:\.\d+)?)\s*([\+\-\*\/])\s*(\d+(?:\.\d+)?)$/);
+    if (match) {
+      let firstNum = parseFloat(match[1]);
+      let operator = match[2];
+      let secondNum = parseFloat(match[3]);
+      
+      let result;
+      if (operator === '+') {
+        result = firstNum + (firstNum * secondNum / 100);
+      } else if (operator === '-') {
+        result = firstNum - (firstNum * secondNum / 100);
+      } else if (operator === '*') {
+        result = firstNum * (secondNum / 100);
+      } else if (operator === '/') {
+        result = firstNum / (secondNum / 100);
+      }
+      screen.innerText = String(result);
+    } 
+    else {
+      // se for apenas um número, divide por 100
+      let num = parseFloat(expr);
+      if (!isNaN(num)) {
+        screen.innerText = String(num / 100);
+      } else {
+        screen.innerText = "Erro";
+      }
+    }
+  }
+
+  function toggleSign() {
+    if (resetIfNeeded()) return;
+    let cur = screen.innerText;
+    if (cur === "0") return;
+    if (cur.startsWith("-")) {
+      screen.innerText = cur.slice(1);
+    } else {
+      screen.innerText = "-" + cur;
+    }
+  }
+
+  function calculate() {
+    let expr = screen.innerText;
+    if (expr === "Erro" || expr === "") {
+      clearAll();
+      return;
+    }
+    try {
+      let sanitized = expr.replace(/[^0-9+\-*/.]/g, '');
+      if (sanitized.includes("/0") && (sanitized.match(/\/0[^.]/) || sanitized.endsWith("/0"))) {
+        throw new Error("Divisão por zero");
+      }
+      let result = Function(`"use strict"; return (${sanitized})`)();
+      if (!isFinite(result)) throw new Error();
+      result = Math.round(result * 1e10) / 1e10;
+      screen.innerText = String(result);
+    } catch {
+      screen.innerText = "Erro";
+    }
+  }
+
+  function updateClock() {
+    let now = new Date();
+    let h = String(now.getHours()).padStart(2, '0');
+    let m = String(now.getMinutes()).padStart(2, '0');
+    let s = String(now.getSeconds()).padStart(2, '0');
+    document.getElementById("clock").innerText = `${h}:${m}:${s}`;
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  // Teclado
+  document.addEventListener("keydown", (e) => {
+    const key = e.key;
+    if (/^[0-9]$/.test(key)) {
+      e.preventDefault();
+      inputNumber(key);
+    } else if (key === '+') {
+      e.preventDefault();
+      inputOperator('+');
+    } else if (key === '-') {
+      e.preventDefault();
+      inputOperator('-');
+    } else if (key === '*') {
+      e.preventDefault();
+      inputOperator('*');
+    } else if (key === '/') {
+      e.preventDefault();
+      inputOperator('/');
+    } else if (key === '.') {
+      e.preventDefault();
+      inputDot();
+    } else if (key === 'Enter' || key === '=') {
+      e.preventDefault();
+      calculate();
+    } else if (key === 'Backspace') {
+      e.preventDefault();
+      backspace();
+    } else if (key === 'Escape' || key === 'c' || key === 'C') {
+      e.preventDefault();
+      clearAll();
+    } else if (key === '%') {
+      e.preventDefault();
+      percentage();
+    }
+  });
+</script>
+</body>
+</html>
